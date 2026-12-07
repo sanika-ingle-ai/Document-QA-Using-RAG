@@ -1,0 +1,42 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: askwise-backend
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    environment:
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-rag_user}:${MYSQL_PASSWORD}@askwise-mysql:3306/${MYSQL_DATABASE:-rag_app}
+      PORT: 8000
+      FRONTEND_ORIGINS: http://localhost:3000
+
+    ports:
+      - "8000:8000"
+
+    volumes:
+      - ./data:/app/data
+
+    networks:
+      - default
+      - rag-network
+
+  frontend:
+    # Keep your existing frontend configuration unchanged
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: rag-frontend:latest
+    container_name: askwise-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+networks:
+  rag-network:
+    external: true
